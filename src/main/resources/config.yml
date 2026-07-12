@@ -1,0 +1,34 @@
+strings:
+  sidebar:
+    title: "<blue><bold>ItsMinigames"
+    welcome: "<aqua>| {{NAME}}"
+    ping: "<aqua>| {{PING}}ms"
+    gamestate:
+      WAITING: "Waiting for the game to start"
+      RUNNING: "{{MINUTES}}:{{SECONDS}} elapsed"
+      ENDED: "Game has ended"
+      CLOSED: "Game is closing..."
+    playing: "Playing {{GAME}}"
+    host: ""
+  games:
+    DeathSwap:
+      name: "Deathswap"
+  messageOverride:
+    chat: "<{{NAME}}> {{MESSAGE}}"
+    death: "☠️{{MESSAGE}}"
+    advancement: "⭐️ {{ADVANCEMENT}}"
+    join: "<green>➕</green> {{MESSAGE}}"
+    leave: "<red>➖</red> {{MESSAGE}}"
+  response:
+    success:
+      createdGame: "<green>Created a new game."
+      joinedGame: "<green>Joined {{NAME}}'s game."
+      leaveGame: "<green>Left the game you are currently in!"
+      startedGame: "<green>Started the game!"
+    error:
+      alreadyInGame: "<red>You're already in a game!"
+      notHosting: "<red>You're not hosting a game!"
+      notInGame: "<red>You're not in a game!"
+      gameTypeDoesNotExist: "<red>This game type does not exist!"
+      notEnoughPlayers: "<red>There is not enough players!"
+      gameNotExist: "<red>This game does not exist!"

@@ -1,0 +1,15 @@
+name: ItsMinigames
+version: '${version}'
+
+main: de.itsgraphax.itsMinigames.ItsMinigames
+api-version: '26.1.2'
+load: STARTUP
+
+dependencies:
+  server:
+    InventoryFramework:
+      load: BEFORE
+      required: true
+
+authors: [ ItsGraphax ]
+website: https://itsgraphax.de

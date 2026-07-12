@@ -1,0 +1,136 @@
+package de.itsgraphax.itsMinigames.games;
+
+import de.itsgraphax.grphxLib.shorthands.OnEnable;
+import de.itsgraphax.itsMinigames.HasPlugin;
+import de.itsgraphax.itsMinigames.games.gameConfig.GameConfig;
+import de.itsgraphax.itsMinigames.player.GamePlayer;
+import de.itsgraphax.itsMinigames.utils.SidebarPatch;
+import net.kyori.adventure.text.Component;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.PlayerDeathEvent;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
+
+public abstract class Game implements HasPlugin, Listener {
+    protected final GamePlayer host;
+    protected Set<GamePlayer> players = new HashSet<>();
+
+    protected final SidebarPatch patch = new SidebarPatch();
+
+    protected GameState state = GameState.WAITING;
+    protected LocalDateTime stateChangeTime = LocalDateTime.now();
+
+    protected GameConfig config = new GameConfig();
+
+    protected int MIN_PLAYERS = 0; // This should be defined by the extending class
+
+    protected Game(GamePlayer host) {
+
+        this.host = host;
+        addPlayer(host);
+
+        plugin.gameManager().addGame(this);
+
+        patch.setLineAbove(rt.fromConfig("sidebar.playing",
+                        "GAME", rt.serialize(toComponent()))
+                , 0);
+        patch.setLineBelow(rt.fromConfig("sidebar.host",
+                        "NAME", rt.serialize(host.player().displayName()))
+                , 1);
+
+        OnEnable.registerEvents(Set.of(this), plugin);
+    }
+
+
+    public void addPlayer(GamePlayer p) {
+        if (players.contains(p)) throw new RuntimeException("Player already in game");
+        players.add(p);
+
+        p.currentGame(this);
+        p.setSidebarPatch(patch, 0);
+    }
+
+    public void removePlayer(GamePlayer p) {
+        if (!players.contains(p)) throw new RuntimeException("Player not in game");
+        players.remove(p);
+
+        p.currentGame(null);
+        p.setSidebarPatch(null, 0);
+
+        if (players.isEmpty()) close();
+    }
+
+    public Set<GamePlayer> players() {
+        return Set.copyOf(players);
+    }
+
+    public boolean hasPlayer(GamePlayer gp) {
+        return players.contains(gp);
+    }
+
+    public boolean hasPlayer(Player p) {
+        return hasPlayer(plugin.playerManager().player(p));
+    }
+
+    public GamePlayer host() {
+        return host;
+    }
+
+
+    // This should be overridden by the extending class
+    public boolean happenedInGameWorld(World world) {
+        throw new IllegalStateException();
+    }
+
+
+    public void updateSidebar() {
+        int time = (int) Duration.between(stateChangeTime, LocalDateTime.now()).toSeconds();
+        int minutes = Math.floorDiv(time, 60);
+        int seconds = time % 60;
+
+        patch.setLineAbove(
+                rt.fromConfig(String.format("sidebar.gamestate.%s", state.name()),
+                "MINUTES", String.valueOf(minutes),
+                "SECONDS", String.valueOf(seconds)), 2);
+    }
+
+
+    protected void setState(GameState state) {
+        this.state = state;
+        stateChangeTime = LocalDateTime.now();
+    }
+
+    public void start() {
+        setState(GameState.RUNNING);
+    }
+
+    public void end() {
+        setState(GameState.ENDED);
+    }
+
+    public void close() {
+        setState(GameState.CLOSED);
+
+        plugin.gameManager().removeGame(this);
+        players.forEach(this::removePlayer);
+
+        plugin.getServer().getPluginManager();
+    }
+
+
+    public Component toComponent() {
+        return rt.fromConfig(String.format("games.%s.name", this.getClass().getSimpleName()));
+    }
+
+    public boolean hasMinPlayers() {
+        return players.size() >= MIN_PLAYERS;
+    }
+
+
+    public void onPlayerDeath(PlayerDeathEvent e) {}
+}
