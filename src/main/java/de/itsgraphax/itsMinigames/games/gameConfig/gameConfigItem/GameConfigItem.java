@@ -1,6 +1,6 @@
 package de.itsgraphax.itsMinigames.games.gameConfig.gameConfigItem;
 
-import me.devnatan.inventoryframework.context.SlotClickContext;
+import me.devnatan.inventoryframework.context.IFSlotClickContext;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
@@ -51,12 +51,12 @@ public class GameConfigItem<T> {
         return ItemStack.of(Material.DEAD_BUSH);
     }
 
-    public void onClick(SlotClickContext ctx) {
+    public void onClick(IFSlotClickContext ctx) {
         throw new IllegalStateException();
     }
 
 
-    protected void rerenderItemFromClickContext(SlotClickContext ctx) {
+    protected void rerenderItemFromClickContext(IFSlotClickContext ctx) {
         ctx.getContainer().renderItem(ctx.getSlot(), asGuiItem());
     }
 

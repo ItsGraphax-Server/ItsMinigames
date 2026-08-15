@@ -1,6 +1,6 @@
 package de.itsgraphax.itsMinigames.games.gameConfig.gameConfigItem;
 
-import me.devnatan.inventoryframework.context.SlotClickContext;
+import me.devnatan.inventoryframework.context.IFSlotClickContext;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
@@ -33,7 +33,7 @@ public class GameConfigBoolean extends GameConfigItem<Boolean> {
     }
 
     @Override
-    public void onClick(SlotClickContext ctx) {
+    public void onClick(IFSlotClickContext ctx) {
         changeValue();
         rerenderItemFromClickContext(ctx);
     }

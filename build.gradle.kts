@@ -1,7 +1,7 @@
 plugins {
     id("java-library")
-    id("xyz.jpenilla.run-paper") version "3.0.2"
-    id("com.gradleup.shadow") version "9.4.2"
+    id("xyz.jpenilla.run-paper") version "3.1.0"
+    id("com.gradleup.shadow") version "9.6.1"
 }
 
 repositories {
@@ -16,20 +16,15 @@ repositories {
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.1.2.build.+")
 
-    implementation("net.megavex:scoreboard-library-api:2.7.4")
+    implementation("net.megavex:scoreboard-library-api:2.8.2")
     runtimeOnly("net.megavex:scoreboard-library-implementation:2.7.4")
-    shadow("net.megavex:scoreboard-library-api:2.7.4")
 
-    implementation("de.itsgraphax:GrphxLib:1.4.0")
-    shadow("de.itsgraphax:GrphxLib:1.4.0")
+    implementation("de.itsgraphax:GrphxLib:2.1.1")
 
-    compileOnly("net.strokkur.commands:annotations-paper:2.1.1")
-    annotationProcessor("net.strokkur.commands:processor-paper:2.1.1")
+    compileOnly("net.strokkur.commands:annotations-paper:2.1.4")
+    annotationProcessor("net.strokkur.commands:processor-paper:2.1.4")
 
-    compileOnly("me.devnatan:inventory-framework-platform-bukkit:3.7.1")
-    runtimeOnly("me.devnatan:inventory-framework-platform-bukkit:3.7.1")
-    compileOnly("me.devnatan:inventory-framework-platform-paper:3.7.1")
-    runtimeOnly("me.devnatan:inventory-framework-platform-paper:3.7.1")
+    compileOnly("me.devnatan:inventory-framework-api:3.7.2")
 }
 
 java {
@@ -43,6 +38,14 @@ tasks {
         // Your plugin's jar (or shadowJar if present) will be used automatically.
         minecraftVersion("26.1.2")
         jvmArgs("-Xms2G", "-Xmx2G")
+        downloadPlugins {
+            github(
+                "devnatan",
+                "inventory-framework",
+                "v3.7.2",
+                "inventory-framework-paper-3.7.2.jar"
+            )
+        }
     }
 
     processResources {
