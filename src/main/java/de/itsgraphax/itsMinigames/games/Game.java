@@ -6,6 +6,7 @@ import de.itsgraphax.itsMinigames.games.gameConfig.GameConfig;
 import de.itsgraphax.itsMinigames.player.GamePlayer;
 import de.itsgraphax.itsMinigames.utils.SidebarPatch;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.title.Title;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -20,6 +21,7 @@ public abstract class Game implements HasPlugin, Listener {
     protected final GamePlayer host;
     protected Set<GamePlayer> players = new HashSet<>();
 
+    private final SidebarPatch gamePatch = new SidebarPatch();
     protected final SidebarPatch patch = new SidebarPatch();
 
     protected GameState state = GameState.WAITING;
@@ -30,20 +32,21 @@ public abstract class Game implements HasPlugin, Listener {
     protected int MIN_PLAYERS = 0; // This should be defined by the extending class
 
     protected Game(GamePlayer host) {
-
         this.host = host;
         addPlayer(host);
 
         plugin.gameManager().addGame(this);
 
-        patch.setLineAbove(rt.fromConfig("sidebar.playing",
+        gamePatch.setLineAbove(rt.fromConfig("sidebar.playing",
                         "GAME", rt.serialize(toComponent()))
                 , 0);
-        patch.setLineBelow(rt.fromConfig("sidebar.host",
+        gamePatch.setLineBelow(rt.fromConfig("sidebar.host",
                         "NAME", rt.serialize(host.player().displayName()))
                 , 1);
 
-        OnEnable.registerEvents(Set.of(this), plugin);
+        gamePatch.addPatch(patch);
+
+        OnEnable.registerEvents(Set.of(this), plugin); // #TODO askIg why are all games event listeners? it isn't possible to remove one event listener of one class, only all! -> GameEvents ???
     }
 
 
@@ -52,7 +55,7 @@ public abstract class Game implements HasPlugin, Listener {
         players.add(p);
 
         p.currentGame(this);
-        p.setSidebarPatch(patch, 0);
+        p.setSidebarPatch(gamePatch, 0);
     }
 
     public void removePlayer(GamePlayer p) {
@@ -93,7 +96,7 @@ public abstract class Game implements HasPlugin, Listener {
         int minutes = Math.floorDiv(time, 60);
         int seconds = time % 60;
 
-        patch.setLineAbove(
+        gamePatch.setLineAbove(
                 rt.fromConfig(String.format("sidebar.gamestate.%s", state.name()),
                 "MINUTES", String.valueOf(minutes),
                 "SECONDS", String.valueOf(seconds)), 2);
@@ -132,5 +135,14 @@ public abstract class Game implements HasPlugin, Listener {
     }
 
 
+    public void onTick() {}
+
     public void onPlayerDeath(PlayerDeathEvent e) {}
+
+
+    protected void showTitleToPlayers(Title title) {
+        for (GamePlayer player : players) {
+            player.player().showTitle(title);
+        }
+    }
 }

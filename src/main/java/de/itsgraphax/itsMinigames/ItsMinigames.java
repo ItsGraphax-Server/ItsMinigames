@@ -60,7 +60,7 @@ public final class ItsMinigames extends JavaPlugin {
         initScoreboardLibrary();
 
         new TickManager(
-                _ -> gameManager.updateAllSidebars(),
+                _ -> gameManager.tickAllGames(),
                 _ -> playerManager.updateAllSidebars()
         );
 

@@ -11,6 +11,6 @@ public final class Namespaces extends NamespacesBase {
     }
 
     public NamespacedKey deathswapFriendlyFire() {
-        return key("deathswapFriendlyFire");
+        return key("deathswap_friendly_fire");
     }
 }

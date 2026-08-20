@@ -13,6 +13,8 @@ import net.strokkur.commands.paper.Executor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.Locale;
+
 @Command("creategame")
 @Aliases("cg")
 @Description("Creates a new game")
@@ -28,7 +30,7 @@ public class CreateGame implements HasPlugin {
 
         GameType type;
         try {
-            type = GameType.valueOf(typeName);
+            type = GameType.valueOf(typeName.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             p.sendMessage(rt.fromConfig("response.error.gameTypeDoesNotExist"));
             return;

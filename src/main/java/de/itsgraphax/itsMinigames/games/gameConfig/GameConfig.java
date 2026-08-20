@@ -13,5 +13,12 @@ public class GameConfig {
         return hidden;
     }
 
+    public void addSection(String key, GameConfigSection section) {
+        sections.put(key, section);
+    }
+
+    public GameConfigSection getSection(String key) {
+        return sections.get(key);
+    }
     // TODO: Inventory Behaviour
 }

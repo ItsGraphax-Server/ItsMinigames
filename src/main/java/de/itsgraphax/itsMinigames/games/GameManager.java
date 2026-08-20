@@ -10,7 +10,6 @@ public class GameManager {
     public void addGame(Game game) {
         uuidGameMap.put(game.host.pUuid(), game);
     }
-
     public void removeGame(Game game) {
         uuidGameMap.remove(game.host.pUuid());
     }
@@ -27,7 +26,10 @@ public class GameManager {
         return Map.copyOf(uuidGameMap);
     }
 
-    public void updateAllSidebars() {
-        uuidGameMap.values().forEach(Game::updateSidebar);
+    public void tickAllGames() {
+        for (Game game : uuidGameMap.values()) {
+            game.updateSidebar();
+            game.onTick();
+        }
     }
 }

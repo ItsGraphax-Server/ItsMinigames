@@ -22,7 +22,7 @@ public class SidebarPatch {
     }
 
 
-    private <T> void setAndFill(@NotNull List<T> l, @Nullable T line, int slot, @NotNull T def) {
+    private static <T> void setAndFill(@NotNull List<T> l, @Nullable T line, int slot, @NotNull T def) {
         if (line != null) {
             // Adding
 
