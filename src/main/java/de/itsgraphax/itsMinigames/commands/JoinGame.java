@@ -1,6 +1,7 @@
 package de.itsgraphax.itsMinigames.commands;
 
 import de.itsgraphax.itsMinigames.HasPlugin;
+import de.itsgraphax.itsMinigames.commands.suggestions.AvailableGamesSuggestion;
 import de.itsgraphax.itsMinigames.player.GamePlayer;
 import net.strokkur.commands.Aliases;
 import net.strokkur.commands.Command;
@@ -10,24 +11,27 @@ import net.strokkur.commands.paper.Executor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.UUID;
+
 @Command("joingame")
 @Aliases("jg")
 @Description("Join a game")
 public class JoinGame implements HasPlugin {
     @Executes
-    void joinGame(CommandSender ignoredSender, @Executor Player p, Player toJoin) {
+    void joinGame(CommandSender ignoredSender, @Executor Player p, @AvailableGamesSuggestion String toJoin) {
         GamePlayer gp = plugin.playerManager().player(p);
+        UUID toJoinUUID = UUID.fromString(toJoin);
 
         if (gp.currentGame() != null) {
             p.sendMessage(rt.fromConfig("response.error.alreadyInGame"));
             return;
         }
-        if (!plugin.gameManager().gameExists(toJoin.getUniqueId())) {
+        if (!plugin.gameManager().gameExists(toJoinUUID)) {
             p.sendMessage(rt.fromConfig("response.error.gameNotExist"));
             return;
         }
 
-        plugin.gameManager().getGame(toJoin.getUniqueId()).addPlayer(gp);
+        plugin.gameManager().getGame(toJoinUUID).addPlayer(gp);
 
         p.sendMessage(rt.fromConfig("response.success.joinedGame",
                 "NAME", rt.serialize(p.displayName())));

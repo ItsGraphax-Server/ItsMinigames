@@ -1,17 +1,26 @@
 package de.itsgraphax.itsMinigames.games;
 
+import de.itsgraphax.itsMinigames.games.generalBehaviour.GameEventManager;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 public class GameManager {
     private final Map<UUID, Game> uuidGameMap = new HashMap<>();
+    public final GameEventManager eventManager;
 
-    public void addGame(Game game) {
-        uuidGameMap.put(game.host.pUuid(), game);
+    public GameManager(GameEventManager eventManager) {
+        this.eventManager = eventManager;
     }
-    public void removeGame(Game game) {
-        uuidGameMap.remove(game.host.pUuid());
+
+    protected void addGame(Game game) {
+        uuidGameMap.put(game.uuid, game);
+        eventManager.addEventListener(game);
+    }
+    protected void removeGame(Game game) {
+        uuidGameMap.remove(game.uuid);
+        eventManager.removeEventListener(game);
     }
 
     public Game getGame(UUID pUuid) {

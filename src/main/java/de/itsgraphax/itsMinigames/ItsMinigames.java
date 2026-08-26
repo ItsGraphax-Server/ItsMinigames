@@ -4,12 +4,13 @@ import de.itsgraphax.grphxLib.shorthands.OnEnable;
 import de.itsgraphax.grphxLib.utils.RichText;
 import de.itsgraphax.itsMinigames.commands.*;
 import de.itsgraphax.itsMinigames.games.GameManager;
-import de.itsgraphax.itsMinigames.games.generalBehaviour.GameEvents;
+import de.itsgraphax.itsMinigames.games.generalBehaviour.GameEventManager;
 import de.itsgraphax.itsMinigames.games.generalBehaviour.MessageListener;
 import de.itsgraphax.itsMinigames.player.JoinListener;
 import de.itsgraphax.itsMinigames.player.PlayerManager;
 import de.itsgraphax.itsMinigames.utils.Namespaces;
 import de.itsgraphax.itsMinigames.utils.TickManager;
+import de.itsgraphax.itsMinigames.world.WorldManager;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
 import net.megavex.scoreboardlibrary.api.exception.NoPacketAdapterAvailableException;
@@ -23,7 +24,7 @@ public final class ItsMinigames extends JavaPlugin {
 
     private final RichText.RichConfigText richText = new RichText.RichConfigText(this);
     private final PlayerManager playerManager = new PlayerManager();
-    private final GameManager gameManager = new GameManager();
+    private final GameManager gameManager = new GameManager(new GameEventManager());
     private final Namespaces namespaces = new Namespaces(this);
     private ScoreboardLibrary scoreboardLibrary;
 
@@ -46,7 +47,7 @@ public final class ItsMinigames extends JavaPlugin {
         OnEnable.registerEvents(Set.of(
                 new JoinListener(),
                 new MessageListener(),
-                new GameEvents()
+                new WorldManager()
         ), this);
         OnEnable.registerCommands(Set.of(
                 MainBrigadier::register,

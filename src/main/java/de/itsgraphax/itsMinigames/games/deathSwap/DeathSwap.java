@@ -6,12 +6,15 @@ import de.itsgraphax.itsMinigames.games.gameConfig.GameConfigSection;
 import de.itsgraphax.itsMinigames.games.gameConfig.gameConfigItem.GameConfigBoolean;
 import de.itsgraphax.itsMinigames.games.gameConfig.gameConfigItem.GameConfigInteger;
 import de.itsgraphax.itsMinigames.player.GamePlayer;
+import de.itsgraphax.itsMinigames.world.ConnectedGameWorld;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import org.bukkit.GameMode;
+import org.bukkit.GameRules;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
@@ -25,6 +28,7 @@ public class DeathSwap extends Game {
 
     public DeathSwap(GamePlayer host) {
         super(host);
+        world = new ConnectedGameWorld(this);
 
         MIN_PLAYERS = 2;
 
@@ -32,7 +36,9 @@ public class DeathSwap extends Game {
         config.addSection("general", generalSection); // #TODO ig whants somthing different with the configs, idk
         generalSection.addItem("enableHunger", new GameConfigBoolean(false));
         generalSection.addItem("startLives", new GameConfigInteger(3));
-        generalSection.addItem("swapWarnSeconds", new GameConfigInteger(10)); // #TODO add multiple warns?
+        generalSection.addItem("swapWarnSeconds", new GameConfigInteger(10));
+
+        world.setGameRule(GameRules.IMMEDIATE_RESPAWN, true);
     }
 
     @Override
@@ -119,7 +125,7 @@ public class DeathSwap extends Game {
         showTitleToPlayers(Title.title(rt.fromConfig("games.DeathSwap.gameEnded"), Component.empty()));
     }
 
-    @Override
+    @EventHandler
     public void onPlayerDeath(PlayerDeathEvent e) {
         Player p = e.getPlayer();
         GamePlayer gp = plugin.playerManager().player(p);

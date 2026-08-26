@@ -1,24 +1,30 @@
 package de.itsgraphax.itsMinigames.games;
 
-import de.itsgraphax.grphxLib.shorthands.OnEnable;
 import de.itsgraphax.itsMinigames.HasPlugin;
 import de.itsgraphax.itsMinigames.games.gameConfig.GameConfig;
 import de.itsgraphax.itsMinigames.player.GamePlayer;
 import de.itsgraphax.itsMinigames.utils.SidebarPatch;
+import de.itsgraphax.itsMinigames.world.GameWorld;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.PlayerDeathEvent;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
+import java.util.UUID;
 
-public abstract class Game implements HasPlugin, Listener {
-    protected final GamePlayer host;
+public abstract class Game implements Listener, HasPlugin {
+    public final UUID uuid = UUID.randomUUID();
+    protected GameWorld world;
+    protected GamePlayer host;
     protected Set<GamePlayer> players = new HashSet<>();
 
     private final SidebarPatch gamePatch = new SidebarPatch();
@@ -45,10 +51,21 @@ public abstract class Game implements HasPlugin, Listener {
                 , 1);
 
         gamePatch.addPatch(patch);
+        }
 
-        OnEnable.registerEvents(Set.of(this), plugin); // #TODO askIg why are all games event listeners? it isn't possible to remove one event listener of one class, only all! -> GameEvents ???
+    public @NotNull NamespacedKey getKey(String key) {
+        return new NamespacedKey(namespace(),
+                key
+        );
     }
 
+    public @NotNull String namespace() {
+        return plugin.namespace() +
+                "." +
+                getClass().getSimpleName().toLowerCase(Locale.ROOT) +
+                "." +
+                uuid;
+    }
 
     public void addPlayer(GamePlayer p) {
         if (players.contains(p)) throw new RuntimeException("Player already in game");
@@ -65,7 +82,16 @@ public abstract class Game implements HasPlugin, Listener {
         p.currentGame(null);
         p.setSidebarPatch(null, 0);
 
-        if (players.isEmpty()) close();
+
+        if (players.isEmpty()) {
+            close();
+            return;
+        }
+
+        if (p.equals(host)) {
+            host = players.stream().findFirst().get();
+        }
+
     }
 
     public Set<GamePlayer> players() {
@@ -84,12 +110,9 @@ public abstract class Game implements HasPlugin, Listener {
         return host;
     }
 
-
-    // This should be overridden by the extending class
-    public boolean happenedInGameWorld(World world) {
-        throw new IllegalStateException();
-    }
-
+    public boolean happenedInGameWorld(World providedWorld) {
+        return world.happenedInGameWorld(providedWorld);
+    };
 
     public void updateSidebar() {
         int time = (int) Duration.between(stateChangeTime, LocalDateTime.now()).toSeconds();
@@ -109,6 +132,13 @@ public abstract class Game implements HasPlugin, Listener {
     }
 
     public void start() {
+        world.teleportAll();
+        world.setDefaultRespawnAll();
+        players.forEach(p -> {
+             p.player().getInventory().clear();
+             p.player().setHealth(p.player().getAttribute(Attribute.MAX_HEALTH).getBaseValue());
+             p.player().setSaturation(1.0F);
+        });
         setState(GameState.RUNNING);
     }
 
@@ -118,11 +148,10 @@ public abstract class Game implements HasPlugin, Listener {
 
     public void close() {
         setState(GameState.CLOSED);
+        world.delete();
 
         plugin.gameManager().removeGame(this);
         players.forEach(this::removePlayer);
-
-        plugin.getServer().getPluginManager();
     }
 
 
@@ -136,9 +165,6 @@ public abstract class Game implements HasPlugin, Listener {
 
 
     public void onTick() {}
-
-    public void onPlayerDeath(PlayerDeathEvent e) {}
-
 
     protected void showTitleToPlayers(Title title) {
         for (GamePlayer player : players) {
