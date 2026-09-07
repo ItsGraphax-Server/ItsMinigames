@@ -23,9 +23,7 @@ public class MessageListener implements Listener, HasPlugin {
         Game game = gp.currentGame();
 
         if (game != null) {
-            for (GamePlayer otherGp : game.players()) {
-                otherGp.player().sendMessage(message);
-            }
+            game.sendMessage(message);
         } else { // send to non-game players if not
             for (Player otherP : plugin.getServer().getOnlinePlayers()) {
                 if (plugin.playerManager().player(otherP).currentGame() == null)

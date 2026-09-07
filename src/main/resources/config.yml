@@ -20,6 +20,11 @@ strings:
     advancement: "⭐️ {{ADVANCEMENT}}"
     join: "<green>➕</green> {{MESSAGE}}"
     leave: "<red>➖</red> {{MESSAGE}}"
+  info:
+    playerJoinedGame: "<green>{{PLAYER}} joined the minigame."
+    playerLeftGame: "<yellow>{{PLAYER}} left the minigame"
+    gameStarted: "<green>The minigame started!"
+    gameClosed: "<green>The minigame has been closed."
   response:
     success:
       createdGame: "<green>Created a new game."

@@ -8,6 +8,7 @@ import net.kyori.adventure.text.Component;
 import net.megavex.scoreboardlibrary.api.sidebar.Sidebar;
 import org.bukkit.entity.Player;
 
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
 
@@ -40,9 +41,12 @@ public class GamePlayer implements HasPlugin {
         return currentGame;
     }
 
-    public void currentGame(Game game) {
+    public void currentGame(@Nullable Game game) {
         if (currentGame != null && game != null)
             throw new RuntimeException("Can't set currentGame while player is already in one");
+
+        if (game != null && !game.hasPlayer(this))
+            throw new IllegalStateException("Use Game#addPlayer for adding players to a game and not currentGame!");
 
         currentGame = game;
     }

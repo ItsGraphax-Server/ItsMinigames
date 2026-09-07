@@ -5,8 +5,9 @@ import de.itsgraphax.itsMinigames.games.gameConfig.GameConfig;
 import de.itsgraphax.itsMinigames.player.GamePlayer;
 import de.itsgraphax.itsMinigames.utils.SidebarPatch;
 import de.itsgraphax.itsMinigames.world.GameWorld;
+import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.audience.ForwardingAudience;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.title.Title;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
@@ -21,7 +22,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
-public abstract class Game implements Listener, HasPlugin {
+public abstract class Game implements Listener, ForwardingAudience, HasPlugin {
     public final UUID uuid = UUID.randomUUID();
     protected GameWorld world;
     protected GamePlayer host;
@@ -51,7 +52,7 @@ public abstract class Game implements Listener, HasPlugin {
                 , 1);
 
         gamePatch.addPatch(patch);
-        }
+    }
 
     public @NotNull NamespacedKey getKey(String key) {
         return new NamespacedKey(namespace(),
@@ -125,6 +126,12 @@ public abstract class Game implements Listener, HasPlugin {
                 "SECONDS", String.valueOf(seconds)), 2);
     }
 
+    @Override
+    public @NotNull Iterable<? extends Audience> audiences() {
+        return players.stream()
+                .map(GamePlayer::player)
+                .toList();
+    }
 
     protected void setState(GameState state) {
         this.state = state;
@@ -136,7 +143,7 @@ public abstract class Game implements Listener, HasPlugin {
         world.setDefaultRespawnAll();
         players.forEach(p -> {
              p.player().getInventory().clear();
-             p.player().setHealth(p.player().getAttribute(Attribute.MAX_HEALTH).getBaseValue());
+             p.player().setHealth(p.player().getAttribute(Attribute.MAX_HEALTH).getValue());
              p.player().setSaturation(1.0F);
         });
         setState(GameState.RUNNING);
@@ -163,12 +170,5 @@ public abstract class Game implements Listener, HasPlugin {
         return players.size() >= MIN_PLAYERS;
     }
 
-
     public void onTick() {}
-
-    protected void showTitleToPlayers(Title title) {
-        for (GamePlayer player : players) {
-            player.player().showTitle(title);
-        }
-    }
 }

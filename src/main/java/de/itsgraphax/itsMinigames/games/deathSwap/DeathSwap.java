@@ -7,12 +7,15 @@ import de.itsgraphax.itsMinigames.games.gameConfig.gameConfigItem.GameConfigBool
 import de.itsgraphax.itsMinigames.games.gameConfig.gameConfigItem.GameConfigInteger;
 import de.itsgraphax.itsMinigames.player.GamePlayer;
 import de.itsgraphax.itsMinigames.world.ConnectedGameWorld;
+
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
+
 import org.bukkit.GameMode;
 import org.bukkit.GameRules;
 import org.bukkit.Location;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -88,7 +91,7 @@ public class DeathSwap extends Game {
 
         if (!unusedWarnTimes.remove(remainingSeconds)) return;
 
-        showTitleToPlayers(Title.title(
+        showTitle(Title.title(
                 rt.fromConfig("games.DeathSwap.nextSwapIn",
                         "SECONDS",
                         String.valueOf(remainingSeconds)
@@ -122,7 +125,7 @@ public class DeathSwap extends Game {
     @Override
     public void end() {
         super.end();
-        showTitleToPlayers(Title.title(rt.fromConfig("games.DeathSwap.gameEnded"), Component.empty()));
+        showTitle(Title.title(rt.fromConfig("games.DeathSwap.gameEnded"), Component.empty()));
     }
 
     @EventHandler
@@ -135,17 +138,14 @@ public class DeathSwap extends Game {
 
         lives.put(gp, lives.get(gp) - 1);
 
-        Sound deathSound = Sound.ENTITY_ENDER_DRAGON_HURT;
+        Key deathSound = Key.key("entity.ender_dragon.hurt");
         if (lives.get(gp) <= 0) {
             p.setGameMode(GameMode.SPECTATOR);
             p.showTitle(Title.title(rt.fromConfig("games.DeathSwap.youEliminated"), Component.empty()));
 
-            deathSound = Sound.ENTITY_ENDER_DRAGON_DEATH;
+            deathSound = Key.key("entity.ender_dragon.death");
         }
-        for (GamePlayer loopGp : players()) {
-            Player loopP = loopGp.player();
-            loopP.playSound(loopP, deathSound, 1, 1);
-        }
+        playSound(Sound.sound(deathSound, Sound.Source.PLAYER, 1f, 1f), Sound.Emitter.self());
 
         // Detect gameOver
         boolean hasLiving = false;

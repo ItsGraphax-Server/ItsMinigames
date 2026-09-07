@@ -2,6 +2,7 @@ package de.itsgraphax.itsMinigames.commands;
 
 import de.itsgraphax.itsMinigames.HasPlugin;
 import de.itsgraphax.itsMinigames.commands.suggestions.AvailableGamesSuggestion;
+import de.itsgraphax.itsMinigames.games.Game;
 import de.itsgraphax.itsMinigames.player.GamePlayer;
 import net.strokkur.commands.Aliases;
 import net.strokkur.commands.Command;
@@ -31,9 +32,15 @@ public class JoinGame implements HasPlugin {
             return;
         }
 
-        plugin.gameManager().getGame(toJoinUUID).addPlayer(gp);
+        Game game = plugin.gameManager().getGame(toJoinUUID); // #TODO this could cause NullPointerException
+        game.addPlayer(gp);
 
         p.sendMessage(rt.fromConfig("response.success.joinedGame",
-                "NAME", rt.serialize(p.displayName())));
+                "NAME", rt.serialize(game.host().player().displayName())
+        ));
+
+        game.sendMessage(rt.fromConfig("info.playerJoinedGame",
+                "PLAYER", rt.serialize(p.displayName())
+        ));
     }
 }
